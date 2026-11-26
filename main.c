@@ -1,5 +1,6 @@
 #include <ncurses.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "game.h"
 #include "ui.h"
@@ -17,21 +18,39 @@ int main(void) {
         ui_title(1, 2);
         move(8, 12);
 
-        if (screen == SCREEN_MAIN) {
-            int c = ui_show_menu(&main_menu);
-            if (c == 2) screen = SCREEN_SETTINGS;
-            else if (c == 4 || c == -1) screen = SCREEN_QUIT;
-            // 0 = new game, 1 = load, 3 = github: later
-        } else if (screen == SCREEN_SETTINGS) {
-            int c = ui_show_menu(&settings_menu);
-            if (c == 2 || c == -1) screen = SCREEN_MAIN;
+        int choice;
+        switch (screen)
+        {
+            case(SCREEN_MAIN):
+                choice = ui_show_menu(&main_menu);
+                switch (choice)
+                {
+                    case (2):
+                        screen = SCREEN_SETTINGS;
+                        break;
+                    case (3):
+                        system("open https://github.com/lukemelling08/Null-Void"); system("xdg-open https://github.com/lukemelling08/Null-Void"); system("start https://github.com/lukemelling08/Null-Void");
+                        break;
+                    case (4):
+                    case (-1):
+                        screen = SCREEN_QUIT;
+                        break;
+                }
+                break;
+            case(SCREEN_SETTINGS):
+                choice = ui_show_menu(&settings_menu);
+                switch (choice)
+                {
+                    case (2):
+                    case (-1):
+                        screen = SCREEN_MAIN;
+                        break;
+                }
+                break;
         }
     }
     ui_end();
 
-    move(8,29);
-
-    ui_end();
 
     //Entity player = create_entity("Player", 20, 1);
 
