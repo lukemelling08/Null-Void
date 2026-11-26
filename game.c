@@ -1,0 +1,45 @@
+//
+// Created by Luke Melling on 26/11/2026.
+//
+
+#include "game.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+Entity create_entity(const char *name, const int max_hp, const int level) {
+    Entity e = {0};
+    strncpy(e.name, name, sizeof(e.name) - 1);
+    e.max_hp = max_hp;
+    e.hp = max_hp;
+    e.level = level;
+    return e;
+}
+int add_item(Entity *e, Item item) {
+    if (e->inventory_count >= MAX_INVENTORY) return 0;
+    e->inventory[e->inventory_count] = item;
+    e->inventory_count = e->inventory_count + 1;
+    return 1;
+}
+int get_exp_requirement(int level) {
+    return (int)round(10 + 5 * pow(1.15, level));
+}
+void add_exp(Entity *entity, int amount) {
+    entity->exp = entity->exp + amount;
+    if (entity->exp >= get_exp_requirement(entity->level)) {
+        entity->exp = 0;
+        entity->level = entity->level + 1;
+    }
+}
+void kill(Entity *to_kill, Entity *killer) {
+    add_exp(killer,  (int)round(2 + pow(1.05, to_kill->level) ));
+}
+void attack(Entity *attacker, Entity *target) {
+    Item weapon = attacker->inventory[0];
+    int damage = (int)ceil(weapon.damage * (1 + (attacker->level-1)*0.15));
+    target->hp = target->hp - damage;
+    if (target->hp < 0) {
+        kill(target, attacker);
+    }
+}
