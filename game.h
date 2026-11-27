@@ -6,6 +6,7 @@
 #define NULLANDVOID_GAME_H
 
 #define MAX_INVENTORY 16
+#define CLASS_COUNT 2
 
 typedef enum {
     ITEM_SWORD,
@@ -36,10 +37,11 @@ typedef struct {
     int inventory_count;
 } Entity;
 
-extern const Class classes[];
+extern const Class classes[CLASS_COUNT];
 extern const int class_count;
 
 Entity create_entity(const char *name, int max_hp, int level);
+Entity create_from_class(const Class *c, const char *name);
 int add_item(Entity *e, Item item);
 int get_exp_requirement(int level);
 void add_exp(Entity *entity, int amount);

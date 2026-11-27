@@ -35,6 +35,18 @@ Entity create_entity(const char *name, const int max_hp, const int level) {
     e.level = level;
     return e;
 }
+
+Entity create_from_class(const Class *c, const char *name) {
+    Entity e = create_entity(name, c->max_hp, 1);
+    e.accuracy = c->accuracy;
+    e.critical = c->critical;
+    e.strength = c->strength;
+    for (int i = 0; i < c->inventory_count; i++) {
+        add_item(&e, c->inventory[i]);
+    }
+    return e;
+}
+
 int add_item(Entity *e, Item item) {
     if (e->inventory_count >= MAX_INVENTORY) return 0;
     e->inventory[e->inventory_count] = item;
