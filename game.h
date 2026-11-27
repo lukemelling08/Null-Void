@@ -15,19 +15,29 @@ typedef enum {
 typedef struct {
     char name[32];
     const char *description;
-    int damage;
+    int damage, accuracy, critical, strength;
     double durability;
     ItemType type;
 } Item;
 
+typedef struct {
+    const char *name;
+    const char *description;
+    Item inventory[MAX_INVENTORY];
+    int max_hp, accuracy, critical, strength;
+    int inventory_count;
+} Class;
 
 typedef struct {
     char name[32];
-    int hp, max_hp, level;
+    int hp, max_hp, level, accuracy, critical, strength;
     double exp;
     Item inventory[MAX_INVENTORY];
     int inventory_count;
 } Entity;
+
+extern const Class classes[];
+extern const int class_count;
 
 Entity create_entity(const char *name, int max_hp, int level);
 int add_item(Entity *e, Item item);

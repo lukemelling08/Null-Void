@@ -8,6 +8,7 @@
 typedef struct {
     const char *title;
     const char **options;
+    const char **descriptions;
     int count;
 } Menu;
 
@@ -23,7 +24,7 @@ void ui_message(const char *msg);
 void ui_pause(void);
 
 int ui_show_menu(const Menu *m);
-int ui_list_menu(const char *title, const char *options[], int count);
+int ui_list_menu(const char *title, const char *options[],  const char *descriptions[], int count);
 int ui_action_bar(const char *options[], int count);
 
 #endif //NULLANDVOID_UI_H
