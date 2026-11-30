@@ -19,6 +19,7 @@ typedef struct {
 extern const Menu main_menu;
 extern const Menu settings_menu;
 extern const Menu class_selection_menu;
+extern const Menu lobby_menu;
 
 void ui_title(int y, int x);
 void ui_init(void);
@@ -29,6 +30,7 @@ void ui_message(const char *msg);
 int ui_pause(void);
 
 int ui_show_menu(const Menu *m);
+int ui_show_action_bar(const Menu *m);
 int ui_list_menu(const char *title, const char *options[],  const char *descriptions[], int count);
 int ui_action_bar(const char *options[], int count);
 

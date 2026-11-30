@@ -1,18 +1,11 @@
 #include <ncurses.h>
-#include <stdio.h>
-#include <stdlib.h>
 
 #include "game.h"
 #include "ui.h"
 
-#include <ncurses.h>
-#include <stdio.h>
 #include <stdlib.h>
 
-#include "game.h"
-#include "ui.h"
-
-typedef enum { SCREEN_MAIN, SCREEN_SETTINGS, SCREEN_CLASS_SELECT, SCREEN_STATS, SCREEN_QUIT } Screen;
+typedef enum { SCREEN_MAIN, SCREEN_SETTINGS, SCREEN_CLASS_SELECT, SCREEN_STATS, SCREEN_QUIT, SCREEN_LOBBY } Screen;
 
 static Screen main_screen(void) {
     switch (ui_show_menu(&main_menu)) {
@@ -43,13 +36,24 @@ static Screen class_select_screen(Entity *player) {
     if (!name) name = "Player";
 
     *player = create_from_class(&classes[choice], name);
-    return SCREEN_STATS;
+    return SCREEN_LOBBY;
 }
 
 static Screen stats_screen(const Entity *player) {
     ui_stats(8, 32, 44, player);
-    ui_pause();
-    return SCREEN_MAIN;
+    return SCREEN_LOBBY;
+}
+
+static Screen lobby_screen(const Entity *player) {
+    ui_stats(8, 32, 44, player);
+    ui_move(8 + STATS_H + 1, 34);
+    switch (ui_show_action_bar(&lobby_menu)) {
+        case 0:  return SCREEN_LOBBY; // Continue  - TODO
+        case 1:  return SCREEN_LOBBY; // Inventory - TODO
+        case 2:  return SCREEN_LOBBY; // Travel    - TODO
+        case 3:  return SCREEN_LOBBY; // Rest      - TODO
+        default: return SCREEN_LOBBY;
+    }
 }
 
 int main(void) {
@@ -64,13 +68,12 @@ int main(void) {
         ui_clear();
         ui_title(1, 2);
         move(8, 12);
-
-        int choice;
         switch (screen) {
             case SCREEN_MAIN: screen = main_screen(); break;
             case SCREEN_SETTINGS: screen = settings_screen(); break;
             case SCREEN_CLASS_SELECT: screen = class_select_screen(&player); break;
             case SCREEN_STATS: screen = stats_screen(&player); break;
+            case SCREEN_LOBBY: screen = lobby_screen(&player); break;
             case SCREEN_QUIT: break;
         }
     }

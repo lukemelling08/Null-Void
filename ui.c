@@ -33,10 +33,12 @@ static const char *main_descriptions[] = {
 static const char *settings_options[] = { "Option 1", "Option 2", "Back to Main Menu" };
 static const char *class_selection_options[CLASS_COUNT];
 static const char *class_selection_descriptions[CLASS_COUNT];
+static const char *lobby_options[] = { "Continue", "Inventory", "Travel", "Rest" };
 
 const Menu main_menu     = { "Main Menu",       main_options, main_descriptions,    ARRAY_LEN(main_options) };
 const Menu settings_menu = { "Settings", settings_options, NULL, ARRAY_LEN(settings_options) };
 const Menu class_selection_menu     = { "Choose a Class", class_selection_options, class_selection_descriptions,CLASS_COUNT };
+const Menu lobby_menu = { NULL, lobby_options, NULL, ARRAY_LEN(lobby_options) };
 
 static const char *title_art[] = {
     "    ▄▄     ▄▄▄    ▄▄ ▄▄      ▄▄▄▄         ▄▄▄                   ",
@@ -50,6 +52,10 @@ static const int title_lines = sizeof(title_art) / sizeof(title_art[0]);
 
 int ui_show_menu(const Menu *m) {
     return ui_list_menu(m->title, m->options, m->descriptions, m->count);
+}
+
+int ui_show_action_bar(const Menu *m) {
+    return ui_action_bar(m->options, m->count);
 }
 
 void ui_footer(const char *hint) {
@@ -120,7 +126,6 @@ void ui_clear(void) {
 
 void ui_message(const char *msg) {
     if (log_lines == MAX_LOG_LINES) {
-        // full: shift everything up one, dropping the oldest
         for (int i = 0; i < MAX_LOG_LINES - 1; i++) {
             strcpy(message_log[i], message_log[i + 1]);
         }
@@ -239,7 +244,42 @@ static void draw_description(int y, int x, int h, int w, const char *text) {
     }
 }
 
-int ui_action_bar(const char *options[], int count);
+int ui_action_bar(const char *options[], int count) {
+    int start_y, start_x;
+    getyx(stdscr, start_y, start_x);
+
+    ui_footer("←, TAB, → navigate · enter select");
+
+    int selected = 0;
+
+    while (1) {
+        int col = start_x;
+        for (int i = 0; i < count; i++) {
+            int pair = (i == selected) ? PAIR_SELECTED : PAIR_NORMAL;
+            attron(COLOR_PAIR(pair));
+            const char lb = (i == selected) ? '[' : ' ';
+            const char rb = (i == selected) ? ']' : ' ';
+            mvprintw(start_y, col, "%c %s %c", lb, options[i], rb);
+            attroff(COLOR_PAIR(pair));
+            col += (int)strlen(options[i]) + 4 + 3;
+        }
+        refresh();
+        int pressed = getch();
+        switch (pressed) {
+            case KEY_LEFT:
+                selected = (selected - 1 + count) % count;
+                break;
+            case KEY_RIGHT:
+            case '\t':
+                selected = (selected + 1) % count;
+                break;
+            case KEY_ENTER:
+            case '\n':
+                move(start_y + 1 + count, start_x);
+                return selected;
+        }
+    }
+}
 
 int ui_list_menu(const char *title, const char *options[], const char *descriptions[], const int count) {
     int start_y, start_x;
@@ -287,7 +327,7 @@ int ui_list_menu(const char *title, const char *options[], const char *descripti
                 break;
             case KEY_ENTER:
             case '\n':
-                move(start_y + 1 + count, start_x);
+                move(start_y + 1, start_x);
                 return selected;
             case 'q':
             case 27:
